@@ -1,0 +1,41 @@
+= Wombat3
+Wombat3, aka w3, is designed to be a general purpose programming language which is capable of including mathematical statements and proofs.
+
+== Procedures, Functions, and Actions.
+Code can be at file level or in procedures. Procedures have one input type and one output type, and can be:
+- Actions whose semantics are time dependent. I.e. impure, corresponding to effects in some languages. The type is written `X~>Y`, or `X~>>Y` if total (never fails).
+- Functions are pure and execute outside time. The type is written `X=>Y`, or `X=>>Y` if total.
+There are *evil* variants of these 4, for code that peeks under the hood, allowing operations that don't respect the declared semantics. Evilness can be removed by proving that the declared semantics are respected.
+== Types
+A type has a defining collection of properties. It is either primitive or it has 1 or more implementations in terms of other types. Ultimately everything is implemented by primitive types and their properties.
+
+Mathematicians call implementations "models". A model is a nice thing to have because without one you don't know if anything exists with those properties. However some things are useful to have because they are well behaved mathematically. An important example is the real numbers. We can only deal with the computable reals, though we (perhaps) know that there are many more, so it seems that our implementations are incomplete.
+== Behaviours
+Behaviours are similar to traits and interfaces in other languages. All properties arise in behaviours. Properties of a value (usually a type) are identified by the behaviour and an atom identifier.
+
+```
+`Semigroup = 
+    behaviour of Type by 
+        {Type`T=>>Type: # T is the conforming type
+            `[: `op: T*T=>T; # NB. T*T=Tuple(T,T)
+                `associative: 
+                    ∀{ T`u*T`v*T`w => Prop: 
+                         Eq(T)(op(op(u,v),w),op(u,op(v,w)))
+                    };
+            ]
+        };
+```
+== W3 aspects part 1
+- *Operators* are formed by a sequence of suboperators. In the above we have:
+ - `behaviour of .. by .. ` _(define a Behaviour)_
+ - `{ .. =>> .. : .. } ` _(a closure)_
+ - #raw("`[ .. : .. ] ") _(create a structure type)_
+ - `.. : .. ` _(an expression with a constraining type)_
+ - `.. , .. ` _(create a tuple)_
+ - ` .. * .. * .. ` _(create a 3-tuple type)_
+ - Juxtaposition or space is a procedure call
+- *Identifiers* stand for a value of some sort
+ - a backquote prefix means that this is new and different from an outer use of the same name.
+ - a double backquote prefix indicates a free variable with an implicit "for each".
+ - backquotes are always at the start of identifiers or suboperators that they modify, and they break on the left, as we see in #raw("Type`T") and #raw("T`u").
+ - if we have an expression `x` and a type expression `X` then `x:X` returns `x`, but `X(x)` returns `X` while both constrain the type of `x`.
